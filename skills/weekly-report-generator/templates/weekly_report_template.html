@@ -2205,6 +2205,7 @@
     <div class="control-actions">
       <span style="font-size: 12px; color: #94a3b8;">企业风格适配:</span>
       <select class="select-theme" id="themeSelect" onchange="changeTheme(this.value)">
+        <option value="classic-navy">经典海军蓝 (Classic Navy)</option>
         <option value="astrazeneca">阿斯利康 (AstraZeneca · 经典深蓝与洋红)</option>
         <option value="novartis">诺华 (Novartis · 钴蓝与活力暖橙)</option>
         <option value="bayer">拜耳 (Bayer · 经典深蓝与生机绿)</option>
@@ -3448,6 +3449,7 @@
     // Theme Management & Dynamic Switching (企业风格动态适配)
     // =========================================================================
     const THEME_NAMES = {
+      'classic-navy': '经典海军蓝 (Classic Navy)',
       'astrazeneca': '阿斯利康 (AstraZeneca)',
       'novartis': '诺华 (Novartis)',
       'bayer': '拜耳 (Bayer)',
@@ -3556,14 +3558,14 @@
         if (pptxData.logoDataUrl) {
           currentReportData.company.logoDataUrl = pptxData.logoDataUrl;
         }
-        if (pptxData.companyName && (!currentReportData.company.name || currentReportData.company.name.includes('AstraZeneca'))) {
+        if (pptxData.companyName && !currentReportData.company.name) {
           currentReportData.company.name = pptxData.companyName;
           const compEl = document.getElementById('displayCompanyName');
           if (compEl) compEl.textContent = pptxData.companyName;
           const compInp = document.getElementById('inputCompanyName');
           if (compInp) compInp.value = pptxData.companyName;
         }
-        if (pptxData.slogan && (!currentReportData.company.department || currentReportData.company.department.includes('商业技术交付团队'))) {
+        if (pptxData.slogan && !currentReportData.company.department) {
           currentReportData.company.department = pptxData.slogan;
           const deptEl = document.getElementById('displayDeptName');
           if (deptEl) deptEl.textContent = pptxData.slogan;
@@ -4090,7 +4092,7 @@
       const logoBadge = document.getElementById('logoIconBadge');
       if (logoBadge) {
         logoBadge.removeAttribute('style');
-        logoBadge.textContent = currentReportData?.company?.logoText || 'AZ';
+        logoBadge.textContent = currentReportData?.company?.logoText || 'TECH';
       }
 
       if (currentReportData) {

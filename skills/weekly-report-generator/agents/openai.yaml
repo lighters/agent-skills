@@ -1,0 +1,4 @@
+interface:
+  display_name: "项目周报"
+  short_description: "从进度记录或 JSON 制作带甘特图、交付物和里程碑的 HTML 或 PDF 周报"
+  default_prompt: "用 $weekly-report-generator 把这些项目记录做成周报。先验证日期和交付物，用中性主题输出 HTML。"
