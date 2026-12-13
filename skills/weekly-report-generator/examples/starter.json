@@ -1,0 +1,33 @@
+{
+  "company": {
+    "name": "示例团队",
+    "department": "内容运营",
+    "logoText": "EX"
+  },
+  "project": {
+    "title": "示例项目 · 帮助中心改版",
+    "reportDate": "2026-09-18",
+    "period": "2026.09.14 – 2026.09.18",
+    "reporter": "项目负责人",
+    "overallStatus": "good"
+  },
+  "timeline": {
+    "currentWeek": "W2",
+    "weeks": [
+      {"id": "W1", "dates": "9.7-9.11"},
+      {"id": "W2", "dates": "9.14-9.18"},
+      {"id": "W3", "dates": "9.21-9.25"}
+    ],
+    "tasks": [
+      {"workstream": "内容", "category": "编辑", "task": "更新操作指南", "start": "W1", "end": "W2", "status": "active"},
+      {"workstream": "内容", "category": "发布", "task": "发布新版指南", "start": "W3", "end": "W3"}
+    ]
+  },
+  "deliverables": {
+    "items": [{"milestone": "新版指南发布", "status": "未开始", "risk": "none", "progress": "-"}]
+  },
+  "thisWeek": {
+    "previousTasks": [{"content": "完成操作指南初稿"}],
+    "nextSteps": [{"content": "复核操作步骤后发布新版"}]
+  }
+}

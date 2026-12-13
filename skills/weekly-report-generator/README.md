@@ -1,8 +1,22 @@
 # Weekly Report Generator（企业高阶周报生成器）
 
-> **通用 AI Agent 技能与独立命令行工具 (Universal AI Agent Skill & Standalone CLI Tool)**：基于结构化 JSON 自动生成高保真企业级 HTML 与 16:9 矢量 PDF 周报。1:1 复刻麦肯锡、埃森哲等顶级咨询及世界 500 强高管汇报 PPT 视觉与排版标准。
+根据项目进度、交付物和任务数据生成 HTML 周报，按需导出 16:9 PDF。生成 HTML 只需 Python 3.8+ 标准库。浏览器需启用 JavaScript，导出 PDF 另需 Chrome、Chromium 或 Edge。
 
-> ⚡ **零第三方依赖 (Zero External Dependencies)**：纯 Python 标准库驱动，无需任何 `pip install`，开箱即用。
+## 从自己的项目开始
+
+让智能体处理已有记录时，可以说「用本周项目记录生成周报，显示里程碑、风险和下周计划，输出 HTML。缺少的进度先向我确认」。已有整套幻灯片且只需增加演示动效时，使用 `slides-to-motion-html`。
+
+直接运行时，在项目目录将 `SKILL` 指向实际安装路径。以下命令会在项目目录准备一份示例输入，保留已有的同名 JSON。
+
+```bash
+SKILL="$HOME/.agent-skills/skills/weekly-report-generator"
+cp -n "$SKILL/examples/starter.json" ./report.json
+# 将示例内容替换为真实项目数据，再校验并生成 HTML
+python3 "$SKILL/scripts/generate_report.py" --data report.json --validate
+python3 "$SKILL/scripts/generate_report.py" --data report.json --output reports/weekly.html
+```
+
+输出路径支持空格、中文和新建目录。已有的同名 HTML 会被替换。省略 `--data` 会使用内置演示项目。主题优先采用 `--theme`，其次读取 JSON 的 `theme`，均未指定时使用 `classic-navy`。完整字段可查看 [示例数据](examples/sample_data.json) 和 [输入说明](references/input_format_guide.md)。
 
 ---
 
@@ -49,8 +63,8 @@
     - **CLI 命令行参数**：`--pptx "/path/to/customer_template.pptx"` 一键编译。
     - **网页端交互式导入**：在周报页面点击 **「🎨 导入 PPT 模板」**，直接选择本地 `.pptx` 即可瞬时在浏览器内解压、提取并换肤，点击「另存 HTML」永久固化。
   - **完美视读保障**：自动叠加企业级暗色渐变（封面）与毛玻璃透气背景（内容页），确保文字与甘特图拥有绝对清晰的对比度与高级质感。
-- **🎨 7 大企业主题与自定义调色系统 (Theme System)**：
-  - 内置 `astrazeneca`（阿斯利康深蓝与洋红）、`novartis`（诺华钴蓝与暖橙）、`bayer`（拜耳深蓝与生机绿）、`jnj`（强生红）、`novo-nordisk`（诺和诺德蓝）、`wukong-green`（极客翠绿）、`vercel-minimal`（Vercel 极简风）。
+- **🎨 8 大企业主题与自定义调色系统 (Theme System)**：
+  - 内置 `classic-navy`（经典海军蓝）、`astrazeneca`（阿斯利康洋红与金色）、`novartis`（诺华钴蓝与暖橙）、`bayer`（拜耳深蓝与生机绿）、`jnj`（强生红）、`novo-nordisk`（诺和诺德蓝）、`wukong-green`（极客翠绿）、`vercel-minimal`（Vercel 极简风）。
   - 支持通过 JSON `customTheme` 自定义颜色覆盖，网页端支持侧边栏抽屉实时换肤与即时 JSON 编辑渲染。
 - **📄 16:9 矢量 PDF 导出**：
   - 严格 `@media print` 媒体查询，动画与过渡自动安全降级为零延迟矢量排版，一页幻灯片对应一页 PDF（无论 4 页还是 N 页），无溢出截断。

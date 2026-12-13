@@ -1,12 +1,9 @@
 ---
 name: scope-to-evidence
 description: >-
-  Compare requirements, proposals or acceptance criteria with repository code and
-  supplied test or delivery evidence. Produce a traceable requirement-to-evidence
-  matrix, implementation gaps and verification steps. Use for scope coverage,
-  implementation alignment and acceptance-readiness reviews, not ordinary code
-  quality reviews or automatic fixes. 触发词：需求覆盖、需求—证据矩阵、对照需求审查实现、
-  验收就绪、交付缺口。
+  Compare requirements or acceptance criteria with available code, test results
+  or delivery records. Use for scope coverage, traceability and acceptance readiness,
+  including document-only reviews. 对照需求审查实现、测试或交付证据，定位验收缺口并提出验证办法。
 ---
 
 # Scope to Evidence
@@ -15,9 +12,16 @@ description: >-
 
 ## 输入与范围
 
-先检查用户指定的需求、方案、验收材料、仓库及已有报告。记录审查日期、源文件版本／日期、仓库路径和 Git revision；工作区有变更时说明审查是否包含这些变更，不将 HEAD 视为整个工作区的标识。
+先从用户指定的材料或消息中找到需求基线和可用证据。沿用原有需求编号，保留审查日期与材料版本。按实际输入确定能回答的问题。
 
-- 明确审查对象与基线：哪个版本的哪些需求、哪些组件、需要判断实现还是验收就绪。
+| 现有输入 | 如何开始 |
+| --- | --- |
+| 需求与源码 | 定位相关组件。记录代码来源，Git 项目注明 revision 和是否包含本地改动，源码快照可用包名、版本或日期定位。 |
+| 需求与交付材料，无源码 | 按条核对记录的版本、环境和覆盖条件。源码维度写“未取得”，运行、部署、验收分别按证据判断。 |
+| 只有需求 | 列出明确条件、证据请求和验证步骤。实现状态保留“无法验证”。 |
+| 只有实现或交付材料 | 先列出可证实的行为及局限，指出需要哪份需求或哪次变更作为基线。基线未定前不计算覆盖率。 |
+
+- 明确用户要判断的版本、组件和维度。指定单个条目时只追踪该条目及必要依赖。材料路径相对用户项目或附件解析，技能内的模板与示例相对本文件解析。
 - 缺少材料时先完成有依据的部分。只有缺失信息会改变需求解释或结论时才提问；无法取得的证据标为“无法验证”，不能标“缺失”。
 - 相互冲突的材料进入冲突表。较新不自动代表已批准；不得用代码现状反向改写需求，也不得把过期版本的承诺混进当前基线。
 - 远端材料使用可用且已授权的连接方式；读取失败保留资源名称与失败原因。不要擅自换用另一个平台或账号。
@@ -42,6 +46,8 @@ description: >-
 
 对静态审查，不强制运行项目。已授权且环境允许时执行相关、可控的本地验证；运行前识别真实网络、费用、数据写入和破坏性副作用，沿用用户已有授权。不能运行时仍交付静态结论及明确的未验证项，不用 Mock 替代真实集成证明。
 
-交付前检查：每条范围内需求都有结论或未决原因；结论可回到原需求和证据；重大冲突未被隐藏；没有把缺访问权限当成未实现；摘要与矩阵一致。保存报告到用户指定位置，未指定时选项目内合适的文档／输出目录并保留已有版本。最终给出文件链接、关键缺口和实际验证边界。
+交付前检查每条范围内需求都有结论或未决原因，能回到原需求和证据。确认重大冲突已列出，摘要与矩阵一致。
+
+用户只要结论或要求不写文件时，直接在对话给出精简矩阵和验证边界。要求报告文件时，优先使用指定路径，否则选择项目文档或输出目录，保留已有版本并返回文件链接。无法写入时交付可复制的 Markdown，并说明未保存。
 
 示例：需要理解输出粒度时看 [脱敏示例报告](examples/review-report.md)。维护者的行为测试在 [evals/README.md](evals/README.md)，普通审查无需加载。

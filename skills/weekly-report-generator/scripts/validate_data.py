@@ -176,7 +176,8 @@ def validate_data(data, theme_ids=None):
     errors, warnings = [], []
     root = load_schema()
     _check(data, root, "", root, errors, warnings)
-    if isinstance(data, dict):
+    # Cross-field checks assume schema-valid arrays and hashable field types.
+    if not errors and isinstance(data, dict):
         _check_semantics(data, errors, warnings)
         theme = data.get("theme")
         if theme_ids and isinstance(theme, str) and theme not in theme_ids:

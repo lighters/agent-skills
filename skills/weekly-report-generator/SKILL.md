@@ -1,38 +1,30 @@
 ---
 name: weekly-report-generator
 description: >-
-  Use when generating a high-fidelity HTML/PDF weekly report (cover, Gantt
-  timeline, deliverables status, this-week cards, and optional Slide 5+ discussion/proposal slides)
-  from structured JSON — especially corporate project weekly reports for email or sync.
+  生成项目周报、进度汇报或含甘特图和里程碑的周会材料。Use for project
+  weekly reports from status updates or JSON, delivered as HTML or PDF.
+  For adding animation to existing slide decks, use slides-to-motion-html instead.
 ---
-# Weekly Report Generator（企业高阶周报生成器）
+# Weekly Report Generator
 
-Directory: `skills/weekly-report-generator` · Source: https://github.com/lighters/agent-skills
-
-Turns one JSON file into a presentation-grade HTML report (Cover → Gantt Work Plan → Deliverables → This Week → optional Slide 5+ discussion pages) and a 16:9 PDF. Python standard library only; PDF export needs a local Chrome/Chromium/Edge.
+Create a four-page weekly report with a cover, Gantt timeline, deliverables and this week's work. Add discussion pages when needed. HTML requires Python 3.8+ and a JavaScript-enabled browser. PDF export also needs a local Chrome, Chromium or Edge.
 
 ## Workflow
 
-1. Read `references/input_format_guide.md` (field-by-field guide with examples). `references/schema.json` is the exact contract; `examples/sample_data.json` is a complete example.
-2. Write the JSON for the target project/week. **Do not invent status** — take tasks, dates and status from the project's source of truth; ask when it is missing.
-3. Validate and fix until clean:
+1. Resolve paths relative to this skill's own directory. Use the user's project directory for input and output. Turn notes into JSON using [the input guide](references/input_format_guide.md) and [schema](references/schema.json). Start from [the small example](examples/starter.json). Replace all sample dates, team names and statuses with verified project information. Ask only for missing facts needed to complete the report.
+2. Pass the actual JSON file explicitly. Omitting `--data` runs a demo. If the user requests a theme, add `--theme` consistently to validation and generation. Otherwise the JSON theme takes precedence, falling back to `classic-navy`. Reuse an authorized PowerPoint template with `--pptx "/path/to/template.pptx"`. On macOS, extraction can use `qlmanage` and `sips`. Other systems use raw layout images when available.
+3. From the skill directory, substitute the actual absolute paths below. Fix schema errors and date issues first. Review warnings for misspelled fields. Choose a fresh output name unless replacing a previous export was requested.
+
    ```bash
-   cd skills/weekly-report-generator
-   python3 scripts/generate_report.py --data report.json --validate
+   python3 scripts/generate_report.py --data "/project/report.json" --validate
+   python3 scripts/generate_report.py --data "/project/report.json" --output "/project/weekly-report.html"
    ```
-   Errors (exit 1) are wrong types/enums, missing fields, week ids that don't exist, non-adjacent workstream/category rows, and non Mon-Fri weeks. Warnings flag unknown fields (usually typos) — fix those too.
-4. Generate and export:
+
+4. Open the HTML with JavaScript enabled. Check the selected theme, company, dates, week markers, milestones, text clipping and slide count. When PDF is requested, run the command below and verify every page. If no supported browser is available, deliver the HTML and explain the remaining PDF dependency.
+
    ```bash
-   python3 scripts/generate_report.py --data report.json --theme astrazeneca --output weekly-report.html
-   python3 scripts/export_pdf.py --input weekly-report.html --output weekly-report.pdf
+   python3 scripts/export_pdf.py --input "/project/weekly-report.html" --output "/project/weekly-report.pdf"
    ```
-5. Deliver the HTML and/or PDF. Prefer the PDF for email attachments.
-
-Themes: `astrazeneca` / `classic-navy`, `novartis`, `bayer`, `jnj`, `novo-nordisk`, `wukong-green`, `vercel-minimal` (default: the JSON `theme`, else `astrazeneca`).
-
-Customer PowerPoint template: add `--pptx /path/to/template.pptx` to reuse its cover/content backgrounds, logo and colors (slide rendering and image compression use macOS `qlmanage`/`sips`; on other systems it falls back to the raw layout images, uncompressed).
-
-The HTML is rendered in the browser from the embedded JSON, so it must be opened with JavaScript enabled; `export_pdf.py` uses headless Chrome, which runs the same renderer.
 
 ## Rules that the validator cannot fully check
 
@@ -48,7 +40,7 @@ The HTML is rendered in the browser from the embedded JSON, so it must be opened
   f"{mon.month}.{mon.day}-{fri.month}.{fri.day}"  # "9.14-9.18"
   ```
 - Statutory-holiday weeks (国庆、春节、劳动节、中秋、端午、清明、元旦…): `"isHoliday": true` plus `"holidayName": "国庆假期"`. They render as a full-height golden column; no task bar is drawn there.
-- `--fix-dates` aligns non-holiday weeks to Mon-Fri **and writes the file back**; `--strict-dates` makes date issues fatal during generation.
+- Use `--fix-dates` on a working copy. It aligns non-holiday weeks to Mon-Fri **and writes the file back**; `--strict-dates` makes date issues fatal during generation.
 
 ### Slide 3 vs Slide 4
 

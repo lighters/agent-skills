@@ -1,0 +1,12 @@
+{
+  "1": {
+    "layout": {
+      "theme": "night",
+      "blocks": [
+        {"ids": [1], "role": "label", "box": [7, 12, 86, 11]},
+        {"ids": [2], "role": "title", "box": [7, 27, 86, 37]},
+        {"ids": [3], "role": "body", "box": [7, 68, 86, 22]}
+      ]
+    }
+  }
+}

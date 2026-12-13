@@ -23,8 +23,11 @@ except ImportError:
 TEMPLATE_PATH = Path(__file__).resolve().parent.parent / "templates" / "weekly_report_template.html"
 
 def load_json(path):
-    with open(path, 'r', encoding='utf-8') as f:
-        return json.load(f)
+    with open(path, 'r', encoding='utf-8-sig') as f:
+        data = json.load(f)
+    if not isinstance(data, dict):
+        raise ValueError(f"{path}: expected a JSON object at the root")
+    return data
 
 def save_json(path, data):
     with open(path, 'w', encoding='utf-8') as f:
@@ -43,7 +46,11 @@ def validate_timeline_dates(timeline_data, project_data, auto_fix=False, strict=
     4. Provides detailed diagnostic warnings with suggested Monday-to-Friday spans.
     5. Optionally auto-fixes dates in place if auto_fix=True.
     """
+    if not isinstance(timeline_data, dict) or not isinstance(project_data, dict):
+        raise ValueError("timeline and project must be JSON objects")
     weeks = timeline_data.get("weeks", [])
+    if not isinstance(weeks, list) or not all(isinstance(w, dict) for w in weeks):
+        raise ValueError("timeline.weeks must be a list of objects")
     if not weeks:
         return []
 
@@ -183,13 +190,17 @@ def generate_report(data_path, output_path, theme=None, pptx_path=None, auto_fix
     Chrome for PDF export), so this only validates data, extracts PPTX assets into the data,
     sets the initial theme and embeds the JSON.
     """
+    out = Path(output_path)
+    for source in (data_path, pptx_path, TEMPLATE_PATH):
+        if source and Path(source).exists() and out.exists() and out.samefile(source):
+            raise ValueError(f"Choose a different --output to avoid overwriting {source}")
     if auto_fix_dates:
         fix_dates_in_file(data_path)
     data = load_json(data_path)
     with open(TEMPLATE_PATH, "r", encoding="utf-8") as f:
         html = f.read()
 
-    data["theme"] = theme = theme or data.get("theme") or "astrazeneca"
+    data["theme"] = theme = theme or data.get("theme") or "classic-navy"
     errors, _ = check_data(data)
     if errors:
         raise ValueError(f"Data validation failed with {len(errors)} error(s); see above.")
@@ -241,7 +252,8 @@ def generate_report(data_path, output_path, theme=None, pptx_path=None, auto_fix
     head, body_close, tail = html.rpartition("</body>")
     html = head + script_injection + "\n" + body_close + tail
 
-    with open(output_path, "w", encoding="utf-8") as f:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w", encoding="utf-8") as f:
         f.write(html)
 
     print(f"✅ Successfully compiled weekly report HTML: {output_path} (Theme: {theme})")
@@ -249,9 +261,9 @@ def generate_report(data_path, output_path, theme=None, pptx_path=None, auto_fix
 
 def main():
     parser = argparse.ArgumentParser(description="Generate Weekly Report HTML")
-    parser.add_argument("--data", default=None, help="Path to JSON data file")
+    parser.add_argument("--data", default=None, help="Path to JSON data file (omit to run the bundled demo)")
     parser.add_argument("--output", default="weekly-report.html", help="Path to output HTML file")
-    parser.add_argument("--theme", default=None, help="Theme ID (astrazeneca/classic-navy, novartis, bayer, jnj, novo-nordisk, wukong-green, vercel-minimal); defaults to the JSON 'theme' field")
+    parser.add_argument("--theme", default=None, help="Theme ID (astrazeneca/classic-navy, novartis, bayer, jnj, novo-nordisk, wukong-green, vercel-minimal); defaults to the JSON 'theme' field, then classic-navy")
     parser.add_argument("--pptx", "--pptx-template", dest="pptx", default=None, help="Path to PowerPoint (.pptx) template file to extract backgrounds, theme colors, and logo from")
     parser.add_argument("--validate", action="store_true", help="Validate the data (schema, week references, dates) without generating HTML; exits 1 on errors or date issues")
     parser.add_argument("--check-dates", action="store_true", help="Only validate timeline dates without generating HTML")
@@ -261,6 +273,11 @@ def main():
 
     base_dir = Path(__file__).resolve().parent.parent
     data_file = args.data if args.data else str(base_dir / "examples" / "sample_data.json")
+
+    if args.fix_dates and not args.data:
+        parser.error("--fix-dates requires an explicit --data file to update")
+    if not args.data:
+        print("Demo mode: using examples/sample_data.json. Pass --data to use your own report.", file=sys.stderr)
 
     try:
         if args.validate or args.check_dates:
@@ -280,7 +297,7 @@ def main():
             return
 
         generate_report(data_file, args.output, args.theme, pptx_path=args.pptx, auto_fix_dates=args.fix_dates, strict_dates=args.strict_dates)
-    except (FileNotFoundError, ValueError) as e:
+    except (OSError, ValueError) as e:
         print(f"❌ {e}", file=sys.stderr)
         sys.exit(1)
 

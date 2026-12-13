@@ -1,0 +1,4 @@
+interface:
+  display_name: "Slides 动态增强"
+  short_description: "保留已有幻灯片的原文和图表，提升视觉层级和动效，输出可离线播放的 HTML"
+  default_prompt: "请使用 $slides-to-motion-html，将我给的 slides 升级为可离线播放的动态 HTML，逐页保留全部信息。"

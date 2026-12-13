@@ -87,6 +87,32 @@ class CliTests(TempDirMixin, unittest.TestCase):
         return subprocess.run([sys.executable, str(SCRIPTS_DIR / "generate_report.py"), *args],
                               capture_output=True, text=True, cwd=self.tmp)
 
+    def test_neutral_theme_bom_and_nested_output(self):
+        data = self.write_json(minimal_data(), "项目 data.json")
+        data.write_bytes(b"\xef\xbb\xbf" + data.read_bytes())
+        output = self.tmp / "new folder" / "周报.html"
+        result = self.cli("--data", str(data), "--output", str(output))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        html = output.read_text(encoding="utf-8")
+        self.assertEqual(embedded_data(html)["theme"], "classic-navy")
+        self.assertIn('<option value="classic-navy" selected>', html)
+
+    def test_output_cannot_overwrite_inputs(self):
+        data = self.write_json(minimal_data())
+        pptx = build_pptx(self.tmp / "template.pptx")
+        for source in (data, pptx):
+            before = source.read_bytes()
+            result = self.cli("--data", str(data), "--pptx", str(pptx), "--output", str(source))
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("different --output", result.stderr)
+            self.assertEqual(source.read_bytes(), before)
+
+    def test_malformed_structures_report_errors_without_tracebacks(self):
+        for obj in ([], minimal_data(timeline={"weeks": None}), minimal_data(project=None)):
+            result = self.cli("--data", str(self.write_json(obj)), "--validate")
+            self.assertEqual(result.returncode, 1)
+            self.assertNotIn("Traceback", result.stderr)
+
     def test_validate_exit_codes(self):
         good = self.write_json(minimal_data(), "good.json")
         self.assertEqual(self.cli("--data", str(good), "--validate").returncode, 0)
