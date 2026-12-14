@@ -1,0 +1,4 @@
+interface:
+  display_name: "纸上飞行 V7"
+  short_description: "把文章编排成纸雕动画短片，制作安静配乐、横竖封面和发布文案"
+  default_prompt: "请用 $paper-flight-video 把这篇文章改编成一部纸雕动画短片，配上安静的音乐，并交付横竖封面和发布文案。"

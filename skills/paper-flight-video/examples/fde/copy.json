@@ -1,0 +1,5 @@
+{
+  "titles": ["删掉九成代码，留下了什么？", "第二支团队为什么只用一天？", "当客户不再需要工程师"],
+  "description": "第一次部署用了两个月。把同一套方案交给第二支团队，只用了一天。\n\n这是一家芯片客户的真实经历。OpenAI 的前向部署工程师（FDE）跟着客户学芯片验证，把十多个应用迁到同一套 Codex 框架上。每个项目约九成的定制代码可以删掉了。留下来的工具，下一支团队接着用。\n\n换到电话客服现场，难题变了。AI 能听懂客户的话，却可能用错工具。客户、FDE 和研究团队一起做了半年，模型在关键评测上的得分才从约 60% 升到 80%，再到 90% 以上。\n\n当客户能自己解决昨天的难题，这支团队该去哪儿？\n\n改编自 OpenAI 前向部署工程负责人 Colin Jarvis 的文章《What FDE means at OpenAI》\nhttps://openai.com/index/forward-deployed-engineering-means/",
+  "tags": ["OpenAI", "FDE", "Codex", "AI落地", "纸上飞行"]
+}

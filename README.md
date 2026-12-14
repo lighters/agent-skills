@@ -1,10 +1,11 @@
 # Agent Skills Hub
 
-按手头的输入选择技能。每个目录都可以单独安装。只有周报和幻灯片转换提供独立 CLI，其余技能由 Agent 根据材料执行。
+按手头的输入选择技能。每个目录都可以单独安装。周报、幻灯片转换和纸上飞行提供命令行工具，其余技能由 Agent 根据材料执行。
 
 | 我手头有 | 想得到 | 技能与用法 | 环境 |
 | --- | --- | --- | --- |
 | 已有 PPTX、PDF | 保留原文、重排重点页，输出离线动态 HTML | [slides-to-motion-html](skills/slides-to-motion-html/README.md) | Python 3.10+ 和三个 Python 包，PPTX 另需 LibreOffice |
+| 文章、笔记或技术案例 | 纸雕动画短片、横竖封面和发布文案 | [paper-flight-video](skills/paper-flight-video/README.md) | Node.js 22+、Python 3.10+、NumPy 和 Chrome 或 Chromium |
 | 项目进展、任务或 JSON | 带里程碑和甘特图的 HTML 或 PDF 周报 | [weekly-report-generator](skills/weekly-report-generator/README.md) | Python 3.8+ 标准库，导出 PDF 需本地浏览器 |
 | 需求、代码或验收材料 | 逐项证据矩阵与验证缺口 | [scope-to-evidence](skills/scope-to-evidence/README.md) | 能读取所给材料的 Agent |
 | 发票、截图或凭证文件夹 | 核对实付与退款、整理明细或填写报销草稿 | [dingtalk-reimbursement](skills/dingtalk-reimbursement/README.md) | 整理无需登录，填单需授权的钉钉工具 |
@@ -69,6 +70,7 @@ python3 skills/weekly-report-generator/scripts/generate_report.py --data skills/
 
 Agent Skills Hub 正在持续扩展高频通用工作流，欢迎社区参与共建：
 
+- [x] **`paper-flight-video`** 纸雕分镜、纸飞机运镜、沉浸配乐、章节与封面
 - [x] **`slides-to-motion-html`** 现有演示文稿保真重排与动效
 - [x] **`dingtalk-reimbursement`** 凭证核对与报销草稿
 - [x] **`weekly-report-generator`**：高管级周报、甘特图排版、方案研讨与 16:9 PDF 生成

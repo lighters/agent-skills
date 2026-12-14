@@ -1,0 +1,50 @@
+# 纸上飞行 V7
+
+给 Agent 一篇文章，让它为主题设计一条航线，把重要的因果关系做成纸雕动画。技能提供两套可运行的工程、镜头和物件代码、安静配乐、渲染及验收工具。命令行负责制作已经编排的分镜，无法直接把 Markdown 自动编成正片。
+
+> 用 $paper-flight-video 把附件做成 3 分钟中文短片。开头给一个问题，让物件的运动解释关键数字，结尾回到这个问题。声音轻一点。给我横竖封面、发布文案和可改的工程。
+
+## 安装
+
+从仓库根目录运行 `python3 skills.py install paper-flight-video --to ~/.agents/skills`，或使用所在 Agent 的技能父目录。进入安装后的技能目录再装依赖。需要 Node.js 22+、Python 3.10+、NumPy、本机 Chrome 或 Chromium 及中文字体。推荐宋体和苹方，其他系统可装 Noto Serif CJK SC 和 Noto Sans CJK SC。首次 npm ci 会下载 FFmpeg。
+
+```sh
+cd ~/.agents/skills/paper-flight-video
+npm ci
+python3 -m venv .venv
+.venv/bin/python -m pip install numpy
+export PYTHON="$PWD/.venv/bin/python"
+# macOS 默认使用标准路径下的 Google Chrome。其他路径请指定
+# export CHROME=/usr/bin/chromium
+node --test tests/*.test.mjs
+```
+
+如果已有安装好 NumPy 的 Python，直接设置 PYTHON 为该解释器路径即可。渲染器按 PYTHON、技能目录内的 .venv、系统 python3 的顺序选择。
+
+## 运行一部片
+
+在技能目录运行。先选 16 秒造桥练习验证工具链。把第一行换成 `name=fde` 可重建 180 秒、八个地标的 FDE 正片。选择新的输出目录，已有工程直接从预览步骤继续，渲染会更新同名输出。
+
+```sh
+name=bridge
+out="$(mktemp -d)"
+base="$out/$name"
+work="$base-src"
+node scripts/init.mjs "$work" "$name"
+node scripts/render_video.mjs --work-dir "$work" --mode preview
+node scripts/render_covers.mjs --work-dir "$work"
+node scripts/publish.mjs "$work" "$base-发布文案.md"
+# 确认工程内 previews 与两张封面的实际画面后再继续
+node scripts/render_video.mjs --work-dir "$work" --mode full --workers 2 --out "$base.mp4"
+node scripts/verify.mjs "$work" "$base"
+echo "$out"
+```
+
+输出包括 MP4、两张 PNG、带章节的发布文案和可编辑的 `-src` 目录。用浏览器打开工程的 `scene.html` 可看首帧，网址末尾加 `#8.5` 可看 8.5 秒处。播放用 MP4。工程可以脱离技能目录查看，再次编码需要这些脚本和依赖。
+
+## 创作新题
+
+参考[分镜与设计](references/design-system.md)和[工程接口](references/production.md)。在自己的工程里改写示例，保留适合本期的物件。脚本会执行工程中的 JavaScript，请只渲染可信工程。
+
+- [造桥练习](examples/bridge/map.js)演示两个落点、过渡和收束。桥梁构造为动画示意。
+- [FDE 长片](examples/fde/map.js)演示多场景连续运镜、从航线变成折痕的结尾。内容改编自 Colin Jarvis 的 [What FDE means at OpenAI](https://openai.com/index/forward-deployed-engineering-means/)。模型、波形和评测条均为程序绘制的叙事示意。
