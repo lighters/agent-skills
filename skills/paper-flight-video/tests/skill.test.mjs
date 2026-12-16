@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { validateTimeline, validateShots, publication } from "../scripts/checks.mjs";
 const cli = fileURLToPath(new URL("../scripts/init.mjs", import.meta.url));
-for (const example of ["bridge", "fde"])
+for (const example of ["bridge", "fde", "ridge", "continuous"])
   test("Editable project: " + example, async (t) => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "flight-"));
     t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
@@ -50,4 +50,33 @@ test("Plain source URLs survive without allowing Markdown links", () => {
   assert(publication(draft, []).includes(url));
   for (const description of ["_强调_", "[阅读](" + url + ")"])
     assert.throws(() => publication({ ...draft, description }, []));
+});
+
+test("Portable intro and shared chapter clock", async (t) => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ridge-"));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+  const project = path.join(tmp, "episode"),
+    output = path.join(tmp, "view.html");
+  const player = fileURLToPath(new URL("../scripts/intro_preview.mjs", import.meta.url));
+  const make = () => execFileSync(process.execPath, [player, project, output], { stdio: "pipe" });
+  execFileSync(process.execPath, [cli, project, "ridge"]);
+  make();
+  assert.throws(make, /EEXIST/);
+  const html = fs.readFileSync(output, "utf8");
+  assert(!/<script\s+src=|<link\s+href=/.test(html));
+  assert(html.includes("window.seekTo(time)") && html.includes("prefers-reduced-motion"));
+  const { runInNewContext } = await import("node:vm");
+  const world = { window: {}, makeRelief: () => null };
+  runInNewContext(fs.readFileSync(path.join(project, "map.js"), "utf8"), world);
+  const { cues, body, end } = world.window.flightStory;
+  const { TOTAL_DURATION, SCENES, CHAPTERS } = await import(pathToFileURL(path.join(project, "timeline.js")));
+  assert.equal(end, TOTAL_DURATION);
+  assert.equal(body, CHAPTERS[1].start);
+  assert.equal(cues[0].read, 0);
+  assert.equal(cues.length, SCENES.length);
+  cues.forEach((b, i) => {
+    assert.equal(b.at, SCENES[i].start);
+    assert(b.at <= b.read && b.read < SCENES[i].end);
+    assert(b.lines.length);
+  });
 });

@@ -72,6 +72,7 @@ function viewpoint(t, id, sx, sy, z, r = 0) {
   return [t, P[id][0] - dx * co + dy * si, P[id][1] - dx * si - dy * co, z, r];
 }
 function cam(t) {
+  if (window.flightCamera) return window.flightCamera(t);
   let n = CAMERA_KEYFRAMES.findIndex((v) => v[0] > t);
   if (n < 1) n = CAMERA_KEYFRAMES.length - 1;
   let [a, x, y, z, r] = CAMERA_KEYFRAMES[n - 1],
