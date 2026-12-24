@@ -2,7 +2,7 @@
 
 ## 工程结构
 
-从技能目录按 [README](../README.md) 初始化到独立目录。新题以 [continuous](continuous.md) 编排全片。用短片 bridge 快速验证工具链。fde 是完整参考。连续开场和离线滚动预览见 [ridge](intro.md)。每个工程由公共模板与一套示例文件组成，复制后可直接编辑。
+从技能目录按 [README](../README.md) 初始化到独立目录。随主体进入内部用 [inside](inside.md)，其他连续空间用 [continuous](continuous.md)。用短片 bridge 快速验证工具链。fde 是完整参考。连续开场和离线滚动预览见 [ridge](intro.md)。每个工程由公共模板与一套示例文件组成，复制后可直接编辑。
 
 | 文件 | 职责 | 换题时要改 |
 | --- | --- | --- |
@@ -19,8 +19,8 @@
 
 ## 按秒调度
 
-1. continuous 使用 [motion.js](../templates/motion.js) 和 [map.js](../examples/continuous/map.js) 的连续轨迹，按[连续运镜](continuous.md)调度。bridge 和 fde 用 P 存地标中心，从零起编号。starts 每处一个进入时刻，再加一个结束或拉远时刻。viewpoint(秒, 地标编号, 屏幕中心横坐标, 纵坐标, 缩放, 弧度) 返回相机关键帧。例如 viewpoint(5,0,960,551,1.13,.01) 在第 5 秒把第一处地标放到画面中央。关键帧时间严格递增，首尾覆盖整片。模型在 world 里使用 t 减去地标开始时间。
-2. continuous 和 ridge 用 flightStory 的 at 和 read 区分进场与停留。bridge 和 fde 用 label(t,beat) 安排文字。左右分栏的 beat 为 [开始,结束,侧别,首行,次行,解释,主字号,大数字字号,强调色]，侧别 0 左、1 右，大数字字号为零时沿用主字号，强调色可选 green。侧别 2 用 [开始,结束,2,上标题,下解释]。主次行错开，解释约在 2.2 秒时完全出现。避免在落字前切走。
+1. inside 和 continuous 使用 [motion.js](../templates/motion.js) 和 [map.js](../examples/continuous/map.js) 的连续轨迹，按[连续运镜](continuous.md)调度。bridge 和 fde 用 P 存地标中心，从零起编号。starts 每处一个进入时刻，再加一个结束或拉远时刻。viewpoint(秒, 地标编号, 屏幕中心横坐标, 纵坐标, 缩放, 弧度) 返回相机关键帧。例如 viewpoint(5,0,960,551,1.13,.01) 在第 5 秒把第一处地标放到画面中央。关键帧时间严格递增，首尾覆盖整片。bridge 和 fde 的地标模型使用 t 减去地标开始时间。inside 的表面和内部共用绝对时间，切换章节时不重置。
+2. inside、continuous 和 ridge 用 flightStory 的 at 和 read 区分进场与停留。bridge 和 fde 用 label(t,beat) 安排文字。左右分栏的 beat 为 [开始,结束,侧别,首行,次行,解释,主字号,大数字字号,强调色]，侧别 0 左、1 右，大数字字号为零时沿用主字号，强调色可选 green。侧别 2 用 [开始,结束,2,上标题,下解释]。主次行错开，解释约在 2.2 秒时完全出现。避免在落字前切走。
 3. 所有帧由绝对秒数、固定种子和局部函数决定，禁止逐帧累加速度或临时取随机数。使用旧版飞机时，尾流取 14 个相隔 0.048 秒的历史姿态。测试跳到同一秒两次，画面应相同。分块首帧不能依赖前一个进程的状态。
 4. timeline.js 导出 FPS、TOTAL_DURATION、TOTAL_FRAMES、SCENES、CHAPTERS 和 buildAudioTimeline。分镜和章节各自连续覆盖全片。章节从整秒开始。修改片长要同步模型、镜头、字幕与预览采样。改 FDE 地标数量时还要重画 folds 和 flyout 的顶点、连线、冻结姿态、进度条和编号。需要不同结构时从短例重排更快。
 

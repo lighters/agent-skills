@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { validateTimeline, validateShots, publication } from "../scripts/checks.mjs";
 const cli = fileURLToPath(new URL("../scripts/init.mjs", import.meta.url));
-for (const example of ["bridge", "fde", "ridge", "continuous"])
+for (const example of ["bridge", "fde", "ridge", "continuous", "inside"])
   test("Editable project: " + example, async (t) => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "flight-"));
     t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
