@@ -1,0 +1,4 @@
+interface:
+  display_name: "纸上飞行 V7"
+  short_description: "按文章主题设计核心物件，让一镜到底的纸雕动画逐渐揭示内部机制"
+  default_prompt: "请用 $paper-flight-video 把这篇文章改编成一部纸雕动画短片，从文章的问题设计核心物件，适合时用连续镜头进入内部，逐步揭示原文的关键关系，配上安静的音乐，并交付横竖封面和发布文案。"

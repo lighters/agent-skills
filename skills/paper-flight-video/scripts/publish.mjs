@@ -1,0 +1,12 @@
+import fs from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { publication, validateTimeline } from "./checks.mjs";
+const [dir, out] = process.argv.slice(2);
+if (!dir || !out) throw Error("Usage: node scripts/publish.mjs WORK_DIR OUTPUT.md");
+const timeline = await import(pathToFileURL(path.resolve(dir, "timeline.js")).href);
+validateTimeline(timeline);
+const copy = publication(JSON.parse(fs.readFileSync(path.join(dir, "copy.json"), "utf8")), timeline.CHAPTERS);
+fs.mkdirSync(path.dirname(out), { recursive: true });
+fs.writeFileSync(out, copy);
+console.log(out);

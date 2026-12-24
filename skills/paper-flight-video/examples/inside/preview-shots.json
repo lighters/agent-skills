@@ -1,0 +1,66 @@
+[
+  {
+    "name": "shot-00.png",
+    "t": 0
+  },
+  {
+    "name": "shot-01.png",
+    "t": 5
+  },
+  {
+    "name": "shot-02.png",
+    "t": 7.6
+  },
+  {
+    "name": "shot-03.png",
+    "t": 8.4
+  },
+  {
+    "name": "shot-04.png",
+    "t": 9.8
+  },
+  {
+    "name": "shot-05.png",
+    "t": 11
+  },
+  {
+    "name": "shot-06.png",
+    "t": 12
+  },
+  {
+    "name": "shot-07.png",
+    "t": 14.4
+  },
+  {
+    "name": "shot-08.png",
+    "t": 16.2
+  },
+  {
+    "name": "shot-09.png",
+    "t": 19
+  },
+  {
+    "name": "shot-10.png",
+    "t": 19.8
+  },
+  {
+    "name": "shot-11.png",
+    "t": 22
+  },
+  {
+    "name": "shot-12.png",
+    "t": 23.7
+  },
+  {
+    "name": "shot-13.png",
+    "t": 25.6
+  },
+  {
+    "name": "shot-14.png",
+    "t": 27.4
+  },
+  {
+    "name": "shot-15.png",
+    "t": 29.9
+  }
+]
